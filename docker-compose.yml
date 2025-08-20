@@ -1,0 +1,28 @@
+version: '3.8'
+services:
+db:
+image: mysql:8.0
+environment:
+MYSQL_ROOT_PASSWORD: root
+MYSQL_DATABASE: file_service
+ports:
+- "3306:3306"
+volumes:
+- db_data:/var/lib/mysql
+web:
+build: .
+command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+volumes:
+- ./:/usr/src/app
+environment:
+- DATABASE_URL=${DATABASE_URL}
+- JWT_SECRET=${JWT_SECRET}
+- AUTH_USERNAME=${AUTH_USERNAME}
+- AUTH_PASSWORD=${AUTH_PASSWORD}
+- DATA_DIR=${DATA_DIR}
+ports:
+- "8000:8000"
+depends_on:
+- db
+volumes:
+db_data:
